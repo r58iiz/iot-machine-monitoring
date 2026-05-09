@@ -1,0 +1,5 @@
+pattern write tenant/+/data/+/metrics
+pattern read tenant/+/control/edge/+/config
+
+user backend
+topic readwrite #

@@ -1,0 +1,62 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/edge",
+    "crates/server",
+    "crates/api",
+    "crates/cert",
+    "crates/common",
+    "crates/db",
+    "crates/domain",
+    "crates/ml_client",
+    "crates/workers",
+]
+
+[workspace.dependencies]
+actix-identity = { version = "0.9" }
+actix-session = { version = "0.11", features = ["cookie-session"] }
+actix-web = { version = "4" }
+anyhow = { version = "1.0" }
+argon2 = { version = "0.5" }
+chrono = { version = "0.4.44", features = ["serde"] }
+clap = { version = "4.5", features = ["derive"] }
+directories = { version = "6" }
+futures-util = { version = "0.3.32" }
+rand = { version = "0.10", features = ["thread_rng"] }
+rcgen = { version = "0.14", features = ["pem", "x509-parser"] }
+reqwest = { version = "0.13", features = ["rustls", "json"] }
+rumqttc = { version = "0.25.1", features = ["use-rustls"] }
+rustls = { version = "0.23" }
+tokio-modbus = { version = "0.14.0", features = ["tcp"] }
+rustls-pemfile = { version = "2.0" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0" }
+time = { version = "0.3", features = ["formatting", "parsing", "macros"] }
+tokio = { version = "1", features = ["full"] }
+tracing = { version = "0.1" }
+tracing-subscriber = { version = "0.3" }
+utoipa = { version = "5", features = ["actix_extras"] }
+openssl = { version = "0.10", features = ["vendored"] }
+utoipa-actix-web = { version = "0.1" }
+utoipa-swagger-ui = { version = "9", features = ["actix-web"] }
+uuid = { version = "1.8", features = ["v4"] }
+x509-parser = { version = "0.18" }
+url = { version = "2" }
+sqlx = { version = "0.8", features = [
+    "runtime-tokio",
+    "postgres",
+    "derive",
+    "macros",
+    "migrate",
+    "uuid",
+    "chrono",
+    "json",
+] }
+api = { path = "crates/api" }
+cert = { path = "crates/cert" }
+common = { path = "crates/common" }
+db = { path = "crates/db" }
+domain = { path = "crates/domain" }
+ml_client = { path = "crates/ml_client" }
+mqtt = { path = "crates/mqtt" }
+workers = { path = "crates/workers" }

@@ -1,0 +1,129 @@
+name: iot-machine-monitoring-prod
+
+services:
+  db:
+    image: timescale/timescaledb:2.26.3-pg18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    secrets:
+      - postgres_password
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  broker:
+    image: eclipse-mosquitto:2.1.2-alpine
+    volumes:
+      - ../mosquitto/config:/mosquitto/config:ro
+      - ../certs:/mosquitto/certs:ro
+      - broker_data:/mosquitto/data
+      - broker_log:/mosquitto/log
+    ports:
+      - "8883:8883" # mTLS MQTT
+      # - "${MQTT_PORT:-1883}:1883" # plain MQTT
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "mosquitto_pub", "-h", "broker", "-p", "8883", "--cafile", "/mosquitto/certs/ca.crt", "--cert", "/mosquitto/certs/backend.crt", "--key", "/mosquitto/certs/backend.key", "-t", "healthcheck", "-m", "ok" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../../
+      dockerfile: Dockerfile
+      target: server
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      MQTT_BROKER_HOST: broker
+      MQTT_BROKER_PORT: 8883
+      CA_CERT_PATH: /run/secrets/ca_cert
+      CA_KEY_PATH: /run/secrets/ca_key
+      BACKEND_CERT_PATH: /run/secrets/backend_cert
+      BACKEND_KEY_PATH: /run/secrets/backend_key
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+      RUST_LOG: ${RUST_LOG:-info}
+    secrets:
+      - postgres_password
+      - ca_cert
+      - ca_key
+      - backend_cert
+      - backend_key
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:8080/api-docs/openapi.json || exit 1" ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  edge:
+    build:
+      context: ../../
+      dockerfile: Dockerfile
+      # target: edge
+    depends_on:
+      broker:
+        condition: service_healthy
+    environment:
+      RUST_LOG: ${RUST_LOG:-info}
+    volumes:
+      - edge_data:/root/.config/edge-agent
+    command: >
+      sh -c "
+        python3 scripts/modbus_simulator.py &
+        edge run
+      "
+    # stdin_open: true
+    # tty: true
+
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_URL: http://backend
+      BACKEND_PORT: 8080
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+secrets:
+  postgres_password:
+    file: ../secrets/postgres_password.txt
+  ca_cert:
+    file: ../../infra/certs/ca.crt
+  ca_key:
+    file: ../../infra/certs/ca.key
+  backend_cert:
+    file: ../../infra/certs/backend.crt
+  backend_key:
+    file: ../../infra/certs/backend.key
+
+volumes:
+  db_data:
+  broker_data:
+  broker_log:
+  edge_data:

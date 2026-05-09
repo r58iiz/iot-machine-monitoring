@@ -1,0 +1,7 @@
+& {
+    rm -Recurse -Force .\iot-machine-m\ ;
+    Robocopy.exe "...\iot-machine-monitoring\" "...\iot-machine-m" /E /XD target node_modules .git ;
+    cd iot-machine-m\infra\docker ;
+    docker compose -f .\docker-compose.prod.yml build ;
+    cd ..\..\..
+}

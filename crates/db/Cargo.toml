@@ -1,0 +1,12 @@
+[package]
+name = "db"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+sqlx = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+common = { workspace = true }
+utoipa = { workspace = true }
+rand = {workspace = true}

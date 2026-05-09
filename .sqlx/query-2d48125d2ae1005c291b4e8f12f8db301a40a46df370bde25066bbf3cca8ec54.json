@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            u.id,\n            u.uuid,\n            u.tenant_id,\n            u.email,\n            u.password,\n            u.role as \"role: crate::models::user::UserRole\",\n            u.created_at,\n            u.updated_at\n        FROM iam.users u\n        INNER JOIN iam.tenants t\n            ON t.id = u.tenant_id\n        WHERE t.slug = $1\n          AND u.email = $2\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "uuid",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "tenant_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "password",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "role: crate::models::user::UserRole",
+        "type_info": {
+          "Custom": {
+            "name": "iam.user_role",
+            "kind": {
+              "Enum": [
+                "admin",
+                "operator",
+                "viewer"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2d48125d2ae1005c291b4e8f12f8db301a40a46df370bde25066bbf3cca8ec54"
+}

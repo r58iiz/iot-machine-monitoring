@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Nexus — Platform Dashboard</title>
+  <meta name="description" content="Manage your IoT edge devices, sensors, and onboarding from one unified dashboard.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="glass-panel">
+    <div class="logo">IoT Nexus</div>
+    <nav id="nav-menu" class="hidden">
+      <button id="btn-dashboard" class="nav-btn">⬡ Dashboard</button>
+      <button id="btn-logout" class="nav-btn secondary">Sign Out</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========== Auth Section ========== -->
+    <section id="auth-section" class="active glass-panel card">
+      <h1 id="auth-title">Login</h1>
+      <form id="auth-form">
+        <div class="input-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="you@company.com" required>
+        </div>
+        <div class="input-group">
+          <label for="tenant">Tenant</label>
+          <input type="text" id="tenant" placeholder="company-name" required>
+        </div>
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required>
+        </div>
+        <button type="submit" class="primary-btn" id="auth-submit">Sign In</button>
+      </form>
+      <p class="toggle-auth">
+        <span id="auth-toggle-text">Don't have an account?</span>
+        <a href="#" id="auth-toggle-link">Register here</a>
+      </p>
+    </section>
+
+    <!-- ========== Dashboard Section ========== -->
+    <section id="dashboard-section" class="hidden">
+
+      <!-- Top action bar -->
+      <div class="dashboard-toolbar">
+        <div>
+          <h2>Edge Network</h2>
+          <p class="subtitle">Your registered edge devices and gateways</p>
+        </div>
+        <div class="toolbar-actions">
+          <!-- Admin-only: Generate onboarding PIN without creating an edge first -->
+          <button id="btn-dashboard-generate-pin" class="secondary-btn admin-only" title="Generate a one-time onboarding PIN for an edge agent to self-register">
+            🔑 Onboarding PIN
+          </button>
+          <!-- Admin-only: Invite / create another user -->
+          <button id="btn-show-create-user" class="secondary-btn admin-only">
+            👤 Add User
+          </button>
+          <!-- Admin/Operator: Create edge -->
+          <button id="btn-show-create-edge" class="primary-btn">
+            + New Edge
+          </button>
+        </div>
+      </div>
+
+      <!-- PIN display banner -->
+      <div id="dashboard-pin-display" class="hidden pin-banner glass-panel">
+        <span class="pin-icon">🔑</span>
+        <span id="dashboard-pin-text"></span>
+      </div>
+
+      <!-- Create Edge Panel -->
+      <div id="create-edge-panel" class="hidden glass-panel card slide-down mb-2">
+        <h3>Create New Edge</h3>
+        <form id="create-edge-form">
+          <div class="input-group">
+            <label for="edge-name">Edge Name</label>
+            <input type="text" id="edge-name" placeholder="e.g., Factory Floor A" required>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="primary-btn">Create Edge</button>
+            <button type="button" class="secondary-btn" id="btn-cancel-create-edge">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Create User Panel (admin only) -->
+      <div id="create-user-panel" class="hidden glass-panel card slide-down mb-2">
+        <h3>Invite Team Member</h3>
+        <p class="form-hint">Create a user account within your tenant with the selected role.</p>
+        <form id="create-user-form">
+          <div class="input-group">
+            <label for="new-user-email">Email</label>
+            <input type="email" id="new-user-email" placeholder="colleague@company.com" required>
+          </div>
+          <div class="input-group">
+            <label for="new-user-password">Temporary Password</label>
+            <input type="password" id="new-user-password" placeholder="Set a temporary password" required minlength="8">
+          </div>
+          <div class="input-group">
+            <label for="new-user-role">Role</label>
+            <select id="new-user-role" class="input-select">
+              <option value="Operator">Operator — can create/manage edges &amp; devices</option>
+              <option value="Viewer">Viewer — read-only access</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="primary-btn">Create Account</button>
+            <button type="button" class="secondary-btn" id="btn-cancel-create-user">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Edges Grid -->
+      <div id="edges-container" class="grid-container">
+        <!-- Edge cards injected here -->
+      </div>
+    </section>
+
+    <!-- ========== Edge Details Section ========== -->
+    <section id="edge-details-section" class="hidden">
+      <button id="btn-back-dashboard" class="secondary-btn mb-2">← Back</button>
+
+      <!-- Edge info card -->
+      <div class="glass-panel card mb-2">
+        <div class="card-header-row">
+          <div>
+            <h2 id="current-edge-name">Edge Details</h2>
+            <p class="subtitle">Manage connected devices for this edge gateway</p>
+          </div>
+          <div id="edge-status-display" class="text-right">
+            <!-- Status and activate button will be inserted here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Devices header -->
+      <div class="header-row mt-2">
+        <h3>Connected Devices</h3>
+        <div>
+          <button id="btn-show-create-device" class="primary-btn">+ Add Device</button>
+          <button id="btn-show-edge-config" class="secondary-btn admin-only">⚙ Edge Config</button>
+        </div>
+      </div>
+
+      <!-- Create Device Form -->
+      <div id="create-device-panel" class="hidden glass-panel card slide-down mb-2">
+        <h3>Register New Device</h3>
+        <form id="create-device-form">
+          <div class="input-group">
+            <label for="device-name">Device Name</label>
+            <input type="text" id="device-name" placeholder="e.g., Pump Sensor 1" required>
+          </div>
+          <div class="input-group">
+            <label for="device-type">Device Type</label>
+            <input type="text" id="device-type" placeholder="e.g., PLC, Modbus Sensor, RTU" required>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="primary-btn">Register Device</button>
+            <button type="button" class="secondary-btn" id="btn-cancel-create-device">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Edge Config Form -->
+      <div id="edge-config-panel" class="hidden glass-panel card slide-down mb-2">
+        <h3>Edge Configuration</h3>
+        <p class="form-hint">Configure edge runtime settings and broker/backend URLs.</p>
+        <form id="edge-config-form">
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="edge-config-mqtt">MQTT Broker URL</label>
+              <input type="text" id="edge-config-mqtt" placeholder="mqtt://broker:1883" required>
+            </div>
+            <div class="input-group">
+              <label for="edge-config-backend">Backend URL</label>
+              <input type="text" id="edge-config-backend" placeholder="https://api.example.com">
+            </div>
+            <div class="input-group">
+              <label for="edge-config-buffer">Buffer Size</label>
+              <input type="number" id="edge-config-buffer" value="100">
+            </div>
+            <div class="input-group">
+              <label for="edge-config-retry">Retry Attempts</label>
+              <input type="number" id="edge-config-retry" value="3">
+            </div>
+            <div class="input-group">
+              <label for="edge-config-backoff">Retry Backoff (ms)</label>
+              <input type="number" id="edge-config-backoff" value="500">
+            </div>
+            <div class="input-group">
+              <label for="edge-config-heartbeat">Heartbeat Interval (sec)</label>
+              <input type="number" id="edge-config-heartbeat" value="30">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="primary-btn">Save Edge Config</button>
+            <button type="button" class="secondary-btn" id="btn-cancel-edge-config">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Configure Device Form -->
+      <div id="config-device-panel" class="hidden glass-panel card slide-down mb-2">
+        <h3 id="config-device-title">Configure Device</h3>
+        <p class="form-hint">Set the protocol parameters for data acquisition.</p>
+        <form id="config-device-form">
+          <input type="hidden" id="config-device-id">
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="config-protocol">Protocol</label>
+              <input type="text" id="config-protocol" value="modbus-tcp" required>
+            </div>
+            <div class="input-group">
+              <label for="config-host">Host / IP</label>
+              <input type="text" id="config-host" value="127.0.0.1" required>
+            </div>
+            <div class="input-group">
+              <label for="config-port">Port</label>
+              <input type="number" id="config-port" value="5020">
+            </div>
+            <div class="input-group">
+              <label for="config-reg-addr">Register Address</label>
+              <input type="number" id="config-reg-addr" value="0" required>
+            </div>
+            <div class="input-group">
+              <label for="config-reg-type">Register Type</label>
+              <select id="config-reg-type" class="input-select">
+                <option value="holding">Holding Register</option>
+                <option value="input">Input Register</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="config-metric">Metric Name</label>
+              <input type="text" id="config-metric" value="temperature" required>
+            </div>
+            <div class="input-group">
+              <label for="config-unit">Unit</label>
+              <input type="text" id="config-unit" value="°C" required>
+            </div>
+            <div class="input-group">
+              <label for="config-aggregation">Aggregation</label>
+              <select id="config-aggregation" class="input-select">
+                <option value="mean">Mean</option>
+                <option value="last">Last</option>
+                <option value="sum">Sum</option>
+                <option value="min">Min</option>
+                <option value="max">Max</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="config-interval">Sampling Interval (sec)</label>
+              <input type="number" id="config-interval" value="5" required min="1">
+            </div>
+            <div class="input-group">
+              <label for="config-reporting-interval">Reporting Interval (sec)</label>
+              <input type="number" id="config-reporting-interval" value="30" required min="1">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="primary-btn">Save Configuration</button>
+            <button type="button" class="secondary-btn" id="btn-cancel-config-device">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Devices Grid -->
+      <div id="devices-container" class="grid-container">
+        <!-- Device cards injected here -->
+      </div>
+    </section>
+
+    <!-- ========== Sensor Details Section ========== -->
+    <section id="sensor-details-section" class="hidden">
+      <button id="btn-back-edge" class="secondary-btn mb-2">← Back to Edge</button>
+
+      <!-- Sensor info card -->
+      <div class="glass-panel card mb-2">
+        <div class="card-header-row">
+          <div>
+            <h2 id="current-sensor-name">Sensor Details</h2>
+            <p class="subtitle" id="current-sensor-type">Type</p>
+          </div>
+          <div class="text-right">
+            <h1 id="sensor-latest-value" style="font-size: 2.5rem; margin: 0; color: var(--primary-accent);">—</h1>
+            <p class="subtitle">Latest Value</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Chart -->
+      <div class="glass-panel card">
+        <h3>Historical Data</h3>
+        <div style="position: relative; height: 60vh; width: 100%;">
+          <canvas id="sensor-chart"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast container (appended by JS) -->
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

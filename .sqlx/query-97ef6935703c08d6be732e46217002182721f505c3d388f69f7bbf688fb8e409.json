@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE assets.edges\n        SET status     = 2,\n            updated_at = CURRENT_TIMESTAMP\n        WHERE status    = 1\n          AND last_seen < NOW() - ($1::bigint * INTERVAL '1 second')\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "97ef6935703c08d6be732e46217002182721f505c3d388f69f7bbf688fb8e409"
+}

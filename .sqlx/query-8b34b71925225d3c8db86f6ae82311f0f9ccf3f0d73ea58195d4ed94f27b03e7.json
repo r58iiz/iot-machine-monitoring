@@ -1,0 +1,116 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE ops.device_configs\n        SET\n            protocol = $1,\n            host = $2,\n            port = $3,\n            register_address = $4,\n            register_type = $5,\n            metric = $6,\n            aggregation = $7,\n            unit = $8,\n            sampling_interval_sec = $9,\n            reporting_interval_sec = $10,\n            updated_at = NOW()\n        WHERE device_id = $11\n        RETURNING\n            id,\n            tenant_id,\n            device_id,\n            protocol,\n            host,\n            port,\n            register_address,\n            register_type,\n            metric,\n            aggregation,\n            unit,\n            sampling_interval_sec,\n            reporting_interval_sec,\n            created_at,\n            updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "tenant_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "device_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "protocol",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "host",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "port",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "register_address",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "register_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "metric",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "aggregation",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "sampling_interval_sec",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 12,
+        "name": "reporting_interval_sec",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 13,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 14,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8b34b71925225d3c8db86f6ae82311f0f9ccf3f0d73ea58195d4ed94f27b03e7"
+}

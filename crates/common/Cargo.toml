@@ -1,0 +1,18 @@
+[package]
+name = "common"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+rumqttc = { workspace = true }
+argon2 = { workspace = true }
+actix-web = { workspace = true }
+actix-identity = { workspace = true }
+anyhow = { workspace = true }
+
+[features]
+edge = []
+backend = []

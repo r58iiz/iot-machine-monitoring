@@ -1,0 +1,18 @@
+[package]
+name = "api"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+actix-identity = { workspace = true }
+actix-web = { workspace = true }
+db = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+futures-util = { workspace = true }
+common = { workspace = true }
+utoipa = { workspace = true }
+domain = { workspace = true }
+chrono = { workspace = true }
+cert = { workspace = true }
+rumqttc = { workspace = true }

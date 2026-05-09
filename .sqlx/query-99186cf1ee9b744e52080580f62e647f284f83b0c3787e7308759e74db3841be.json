@@ -1,0 +1,82 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            id,\n            tenant_id,\n            edge_id,\n            mqtt_broker_url,\n            backend_url,\n            buffer_size,\n            retry_attempts,\n            retry_backoff_ms,\n            heartbeat_interval_sec,\n            created_at,\n            updated_at\n        FROM ops.edge_configs\n        WHERE edge_id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "tenant_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "edge_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "mqtt_broker_url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "backend_url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "buffer_size",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "retry_attempts",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "retry_backoff_ms",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "heartbeat_interval_sec",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "99186cf1ee9b744e52080580f62e647f284f83b0c3787e7308759e74db3841be"
+}

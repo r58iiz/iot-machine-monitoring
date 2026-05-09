@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE assets.edges\n        SET last_seen   = CURRENT_TIMESTAMP,\n            updated_at  = CURRENT_TIMESTAMP,\n            -- If the edge was marked Offline (2), bring it back to Active (1)\n            status      = CASE WHEN status = 2 THEN 1 ELSE status END\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e489c8a79e2625bade6dfb79267171bddb24c737b04600a5db9f6676eb61b04f"
+}
